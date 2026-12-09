@@ -23,56 +23,61 @@ const caseStudy = {
   title: "Can TV Viewership Call an Election?",
   // Your "elevator pitch": the answer to "tell me about a project you did."
   tldr:
-    "I used classification trees in RapidMiner to test whether what a state watches on TV can explain how it votes. After ranking ten shows, I trained a one-question model on the 39 states whose outcome was already predictable, then used it to forecast the 10 swing states in the 2012 presidential election. It called 8 of the 10 correctly.",
+    "In a guided IS 482 project based on published research, I tested whether TV viewership could explain and predict U.S. presidential election results. I built and compared classification trees in RapidMiner for ten shows, scored each with leave-one-out validation, and then used the tree for Statistician Grandmas, trained only on the 39 \"safe\" states, to forecast the 10 swing states of 2012. It called 8 of 10 correctly. For my honors contract, I turned that analysis into this case study to practice explaining technical work in business terms.",
 }
 
 // Quick-scan facts shown as a row under the title.
 const facts = [
   { label: "Course", value: "IS 482 · Applied Data Science" },
   { label: "Method", value: "Classification trees (Gini, depth 2)" },
-  { label: "Tools", value: "RapidMiner · Excel" },
+  { label: "Tools", value: "RapidMiner (AI Studio) · Excel" },
   { label: "Term", value: "Fall 2026" },
 ]
 
 const problem = {
   context:
-    "Campaigns, advertisers, and media buyers constantly have to make decisions about markets before the results are in. Polls are expensive and slow, but viewership data already exists. If what people watch carries a signal about how they behave, it could act as an early, low-cost indicator in exactly the places where the outcome is most uncertain.",
+    "Campaigns, advertisers, and media buyers often have to make decisions about a market before the results are in. Polls are slow and expensive, but viewership data already exists. The project builds on research by Barfar & Padmanabhan (2015, Big Data), which asked whether what people watch carries a signal about how they vote. If it does, viewership could act as an early, low-cost indicator in the places where the outcome is most uncertain.",
   question:
-    "Can TV viewership data explain how states voted, and could it have forecast the swing states before the 2012 election?",
+    "Can TV viewership explain how states voted in 2012, and could it have forecast the swing states before the election?",
 }
 
 const data = {
-  source: "Simulated viewership data for 10 fictional TV shows, by state (course dataset)",
-  size: "50 states + D.C. × 2 viewership metrics (MPV and POF) per show",
+  source: "Course dataset: simulated viewership for 10 fictional TV shows, modeled on the paper's Nielsen-based measures",
+  size: "50 states + D.C., with 2 watch measures per show",
   target: "2012 presidential winner by state (Democrat / Republican)",
+  measures:
+    "Each show has two state-level watch measures: MPV (minutes watched per voter) and POF (percentage of fans). The paper built these by aggregating person-level Nielsen viewing data up to the state, so the predictors are at the same level as the election outcome they're predicting.",
   prep:
-    "Removed Vermont and Alaska because of data-quality concerns, which left 49 states. For the forecast, I split the states into 39 \"safe\" states, whose outcome was effectively known before the election, and 10 swing states (CO, FL, IA, NV, NH, NC, OH, VA, WI, PA).",
+    "Excluded Vermont and Alaska because of data-quality concerns, which left 49 states. For the forecast, the states were split into 39 \"safe\" states, whose outcome could be assumed before the election, and 10 swing states (CO, FL, IA, NV, NH, NC, OH, VA, WI, PA).",
 }
 
 const method = {
   why:
-    "A classification tree turns data into a plain if/then rule that a manager can read and act on. Limiting the depth to two means each tree makes exactly one split, which keeps every model explainable in a single sentence and makes the ten shows easy to compare head-to-head.",
+    "A classification tree turns data into a plain if/then rule that a non-technical stakeholder can read and act on. Limiting the depth to two means each tree makes exactly one split, so every model can be explained in one sentence and the ten shows can be compared head-to-head.",
+  // What YOU did, step by step.
   steps: [
-    "Explanation: built 10 separate trees in RapidMiner, one per show, each using only that show's two metrics (Gini index, maximal depth 2).",
-    "Scored each tree with leave-one-out cross-validation: every state is predicted by a model that never saw it. Then ranked the shows by accuracy in Excel.",
-    "Repeated the whole process on only the 39 safe states, then compared the two rankings side by side to see which shows held up.",
-    "Prediction: trained a Statistician Grandmas tree on the safe states and used it to forecast the 10 swing states, then benchmarked the calls against the actual 2012 results.",
+    "Explanation (49 states): modified the RapidMiner \"Explanation\" process from lecture 10 times, once per show, each using only that show's MPV and POF (Gini index, maximal depth 2).",
+    "Recorded each tree's leave-one-out accuracy, where every state is predicted by a model that never saw it, and ranked the shows in Excel.",
+    "Interpreted the Statistician Grandmas and Keeping Up with Grandpas trees in plain language, including each split's cutoff and confidence.",
+    "Re-ran all 10 trees on only the 39 safe states and benchmarked the two accuracy tables side by side.",
+    "Prediction: modified the \"Prediction\" process to train the Statistician Grandmas tree on the safe states, forecast the 10 swing states, and check the calls against the actual 2012 results.",
   ],
 }
 
 // Headline numbers.
 const metrics = [
   { value: "81.6%", label: "Best accuracy · 49 states" },
-  { value: "82.1%", label: "Accuracy · 39 safe states" },
+  { value: "8 of 10", label: "Shows improved on safe states" },
   { value: "8 / 10", label: "Swing states called" },
 ]
 
 const findings = [
-  "One show alone explained most of the map. Statistician Grandmas and Grunkle Stan each classified 81.6% of states correctly, while the weakest shows (Mahna Mahna and The Real Grandmas) were barely better than a coin flip at 53.1%.",
-  "The best rule is one sentence long: if Statistician Grandmas scores above about 11.13 on MPV, the state leans Democrat (23 of 28 states, 82% confidence); at or below it, the state leans Republican (18 of 21, 86%).",
-  "Keeping Up with Grandpas works in the opposite direction. A POF above 7.16 meant Republican (17 of 18 states, 94%), and at or below it meant Democrat (25 of 31, 81%).",
-  "Trees are unstable. Trained on only the safe states, the Keeping Up with Grandpas tree switched to a completely different variable (MPV, cutoff 14.64), while the Statistician Grandmas cutoff stayed put. A small change in the data can redraw the whole model.",
-  "The forecast worked. Trained only on safe states, the Statistician Grandmas tree called 8 of 10 swing states correctly. Its only misses were Nevada and Wisconsin, which it called Republican and which went Democrat.",
+  "A single show explained most of the map. Statistician Grandmas and Grunkle Stan each classified 81.6% of the 49 states correctly, while The Real Grandmas and Mahna Mahna were barely better than a coin flip at 53.1%.",
+  "Statistician Grandmas, in plain English: if a state watched more than 11.131 minutes per voter, we're 82.14% confident it voted Democrat. At or below that, we're 85.71% confident it voted Republican.",
+  "Keeping Up with Grandpas works in the opposite direction: if more than 7.16% of a state are fans, we're 94.4% confident it voted Republican. At or below that, we're 80.6% confident it voted Democrat.",
+  "Safe states are easier to read. 8 of the 10 shows scored higher on the 39 safe states than on all 49, because media tastes differ more clearly between safe Republican and safe Democrat states. The swing states blur that line.",
+  "Trees are unstable. On the safe states, the Statistician Grandmas tree kept the same split and cutoff, but the Keeping Up with Grandpas tree changed its structure. Removing ten rows was enough to redraw a model.",
+  "The forecast held up. Trained only on safe states, the Statistician Grandmas tree called 8 of 10 swing states correctly. It missed Nevada and Wisconsin, calling both Republican when they went Democrat.",
 ]
 
 // Part 1 vs. Part 2 benchmark table (leave-one-out accuracy).
@@ -97,13 +102,14 @@ const visuals: { src: string; caption: string }[] = [
 
 const takeaways = [
   "Audience data carries real signal. A one-question rule about a single show correctly called 8 of 10 markets whose outcome was uncertain, without polling anyone.",
-  "Validate on what you know before predicting what you don't. Training on safe states and scoring each model with leave-one-out mirrors how a business should test a model before trusting it with a real decision.",
-  "Simple, explainable models earn trust. A one-split tree can be explained to a stakeholder in one sentence, which makes it far easier to act on than a black box.",
-  "Know the limits. This is 49 data points of simulated data, the trees changed when the data did, and viewership is correlated with voting rather than causing it. Use it as an early indicator alongside other evidence, not as the only basis for a decision.",
+  "Train on what you know, then predict what you don't. Training on safe states and validating with leave-one-out mirrors how a business should test a model before trusting it with a real decision.",
+  "Simple, explainable models earn trust. A one-split tree fits in one sentence, which makes it far easier for a stakeholder to act on than a black box.",
+  "Watch for false discoveries. With many shows and few states, some shows will line up with the results by luck. The original research checked for this by shuffling the election outcomes and re-running the models, and that kind of check belongs in any real deployment.",
+  "Know the limits. This is 49 data points of simulated data, the trees changed when the data did, and viewership is correlated with voting rather than causing it. It works best as an early indicator alongside other evidence.",
 ]
 
 const reflection =
-  "The biggest lesson for me was the difference between explaining and predicting. A show can describe the map after the fact and still be the wrong choice for a forecast, which is why I re-ranked every show on the safe states before picking one. Watching a tree swap variables when I removed ten states also made model stability click in a way a lecture couldn't. Writing this case study pushed me to explain each step in plain language, the way I would to a hiring manager. With more time, I'd test deeper trees and ensemble methods like random forests, and compare them against the simple one-split rule on the same swing states."
+  "The biggest lesson for me was the difference between explaining and predicting. A show can describe the map after the fact and still be the wrong choice for a forecast, which is why the safe-state benchmark mattered. Seeing the Keeping Up with Grandpas tree restructure itself after ten states were removed made model instability click in a way a lecture couldn't. For my honors contract, the challenge was translating RapidMiner output into language a hiring manager would care about: what the question was, what the model found, and what a business should actually do with it. With more time, I'd compare these one-split trees against deeper trees and ensemble methods like random forests on the same swing states."
 
 // Leave href as "" to hide a button.
 const deliverables = [
@@ -115,19 +121,19 @@ const deliverables = [
 const moreProjects = [
   {
     title: "Does drilling slow down with depth?",
-    method: "Linear regression · SAS (PROC REG)",
+    method: "Linear regression · SAS",
     summary:
-      "Modeled the time to dry-drill 5 feet of rock against starting depth across 17 trials. The fitted line is Time = 4.79 + 0.0144 × Depth (R² = 0.63, p < 0.001; 95% CI for the slope 0.008 to 0.020).",
+      "Adapted the SAS regression template from lecture to model the time to dry-drill 5 feet of rock against the depth where drilling begins (17 trials). The fitted model is E(Time) = 4.79 + 0.014 × Depth. The slope's t-value of 5.05 gives p < 0.05, so time and depth are linearly related. Because the depth data includes zero, the intercept is meaningful: drilling 5 feet at the surface takes about 4.79 minutes on average.",
     takeaway:
-      "Every 100 feet of depth adds about 1.4 minutes per 5 feet drilled, so crew time and cost estimates for deeper holes should scale up accordingly.",
+      "Each additional 100 feet of starting depth adds about 1.4 minutes per 5 feet drilled, so time and cost estimates for deeper holes should scale up accordingly.",
   },
   {
     title: "Is there gender bias in hiring?",
-    method: "Logistic regression · SAS (PROC LOGISTIC)",
+    method: "Logistic regression · SAS",
     summary:
-      "Tested an equal-rights group's claim using hiring outcomes for 28 applicants, controlling for years of education and experience. Gender was a significant predictor of being hired (coefficient 5.60, p = 0.031), as was experience (p = 0.034); education was borderline (p = 0.055).",
+      "Investigated an equal-rights group's claim using hiring outcomes for 28 applicants, modeling the probability of being hired from education, experience, and gender. The likelihood-ratio test rejected the global null (p < 0.05), so the model is useful overall. Individually, experience (p = 0.034) and gender (p = 0.031) were significant at α = 0.05, while years of higher education (p = 0.055) was not.",
     takeaway:
-      "The data supports the claim that equally qualified men were more likely to be hired. With only 28 applicants the effect size is imprecise, so the firm should audit a larger sample of hiring decisions.",
+      "After accounting for experience and education, gender still mattered in who got hired, which supports the group's concern. With only 28 applicants, the firm should audit a larger sample before drawing firm conclusions.",
   },
 ]
 
@@ -171,7 +177,7 @@ export default function IS482CaseStudy() {
 
       {/* ---------- HERO ---------- */}
       <section>
-        <p className="text-[14px] uppercase tracking-widest mb-4">Case Study · Honors Contract</p>
+        <p className="text-[14px] uppercase tracking-widest mb-4">Case Study · IS 482 Honors Contract</p>
         <h1 className="font-[family-name:var(--font-cormorant)] text-[72px] font-semibold leading-none mb-8">
           {caseStudy.title}
         </h1>
@@ -215,6 +221,10 @@ export default function IS482CaseStudy() {
           <div><Eyebrow>Target</Eyebrow><p className="text-[16px]">{data.target}</p></div>
         </div>
         <div>
+          <Eyebrow>The watch measures</Eyebrow>
+          <p className="text-[17px] leading-relaxed">{data.measures}</p>
+        </div>
+        <div>
           <Eyebrow>Preparation</Eyebrow>
           <p className="text-[17px] leading-relaxed">{data.prep}</p>
         </div>
@@ -223,7 +233,7 @@ export default function IS482CaseStudy() {
           <p className="text-[17px] leading-relaxed">{method.why}</p>
         </div>
         <div>
-          <Eyebrow>Approach</Eyebrow>
+          <Eyebrow>What I did</Eyebrow>
           <ol className="flex flex-col gap-2">
             {method.steps.map((s, i) => (
               <li key={i} className="text-[16px] leading-relaxed flex gap-3">
@@ -363,7 +373,7 @@ export default function IS482CaseStudy() {
 
       {/* ---------- FOOTER NOTE ---------- */}
       <div className="border-t border-gray-300 pt-8 flex justify-between flex-wrap gap-4 text-[14px] text-gray-600">
-        <p>Completed as an Honors contract for IS 482 Applied Data Science, University of Nevada, Reno.</p>
+        <p>Completed as an Honors contract for IS 482 Applied Data Science, University of Nevada, Reno. Project design and dataset from the course, based on Barfar &amp; Padmanabhan (2015), &ldquo;Does Television Viewership Predict Presidential Election Outcomes?&rdquo; <em>Big Data</em>, 3(3).</p>
         <Link href="/#work" className="underline hover:text-[#e68bbe] transition">
           ← Back to all work
         </Link>
