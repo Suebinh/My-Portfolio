@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import Image from "next/image"
+import Link from "next/link"
 
 // NavBar Hover Color Change
 function NavLink({href, children}: {href:string, children:React.ReactNode}) {
@@ -144,17 +145,19 @@ export default function Home(){
         </h1>
       
         <div className = "grid grid-cols-3 gap-8 justify-items-center max-w-[900px]">
-          <div className="card-group w-[250px] h-[250px]">
-            <div className="work-card photo-card relative w-full h-full">
-              <Image src="/work4.png" alt="Project 1" fill className="object-contain"/>
-              <div className="hover-overlay">
-                <div className="text-center text-black px-4">
-                  <p className="text-base font-semibold mb-1">Project Title</p>
-                  <p className="text-xs">BLAH BLAH BLAH</p>
+          <Link href="/is482">
+            <div className="card-group w-[250px] h-[250px]">
+              <div className="work-card photo-card relative w-full h-full">
+                <Image src="/work4.png" alt="IS 482 election case study" fill className="object-contain"/>
+                <div className="hover-overlay">
+                  <div className="text-center text-black px-4">
+                    <p className="text-base font-semibold mb-1">Can TV Viewership Call an Election?</p>
+                    <p className="text-xs">Classification trees · RapidMiner · IS 482 Honors</p>
+                  </div>
                 </div>
+              </div>
             </div>
-            </div>
-         </div>
+          </Link>
  
            <div className="card-group w-[250px] h-[250px]">
             <div className="work-card photo-card relative w-full h-full">
